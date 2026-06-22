@@ -27,8 +27,11 @@ export const api = {
   },
   summary: () => request('/api/ptw/summary'),
   permit: (id) => request(`/api/ptw/${id}`),
+  apply: (payload) =>
+    request('/api/ptw/apply', { method: 'POST', body: JSON.stringify(payload) }),
   setStatus: (id, status, reason) =>
     request(`/api/ptw/${id}/status`, { method: 'PUT', body: JSON.stringify({ status, reason }) }),
   approve: (id, method = 'pin') =>
     request(`/api/ptw/${id}/approve`, { method: 'PUT', body: JSON.stringify({ method }) }),
+  me: () => request('/api/auth/me'),
 };

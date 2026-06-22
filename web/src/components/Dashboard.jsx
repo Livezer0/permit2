@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { api } from '../api.js';
 import StatusBadge from './StatusBadge.jsx';
+import NewPermitModal from './NewPermitModal.jsx';
 
 const STATUS_FILTERS = ['live', 'suspended', 'applied', 'approved', 'closed', 'cancelled'];
 
@@ -29,6 +30,7 @@ export default function Dashboard() {
   const [q, setQ] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
+  const [showNew, setShowNew] = useState(false);
 
   async function load() {
     setLoading(true); setError(null);
@@ -59,10 +61,27 @@ export default function Dashboard() {
 
   return (
     <div style={{ fontFamily: 'system-ui, sans-serif', maxWidth: 1100, margin: '0 auto', padding: 24 }}>
-      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
+      <header style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <h1 style={{ margin: 0 }}>Permit to Work — Control Dashboard</h1>
-        <span style={{ color: '#6b7280' }}>{total} master permits</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+          <span style={{ color: '#6b7280' }}>{total} master permits</span>
+          <button onClick={() => setShowNew(true)} style={{
+            padding: '9px 16px', borderRadius: 9, border: 'none',
+            background: '#1d4ed8', color: '#fff', fontWeight: 600, cursor: 'pointer',
+          }}>+ New Permit</button>
+          <button onClick={() => { localStorage.removeItem('ptw_token'); window.location.reload(); }}
+            style={{ padding: '9px 12px', borderRadius: 9, border: '1px solid #d1d5db', background: '#fff', cursor: 'pointer' }}>
+            Sign out
+          </button>
+        </div>
       </header>
+
+      {showNew && (
+        <NewPermitModal
+          onClose={() => setShowNew(false)}
+          onCreated={() => { setShowNew(false); load(); }}
+        />
+      )}
 
       {/* Status counters double as filters */}
       <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', margin: '18px 0' }}>

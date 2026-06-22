@@ -27,7 +27,10 @@ ON CONFLICT (employee_id) DO UPDATE
 INSERT INTO user_roles (user_id, role_id)
 SELECT u.id, r.id FROM users u, roles r
 WHERE (u.employee_id, r.name) IN (
+  -- E-1001 holds both issuer and receiver so a single demo login can apply,
+  -- approve and run the full permit lifecycle.
   ('E-1001','permit_issuer'),
+  ('E-1001','permit_receiver'),
   ('E-1002','permit_receiver'),
   ('E-1003','facility_head')
 )
