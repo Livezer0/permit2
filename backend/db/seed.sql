@@ -7,18 +7,21 @@ INSERT INTO roles (name) VALUES
   ('facility_head'), ('regional_om_head'), ('worker')
 ON CONFLICT (name) DO NOTHING;
 
--- bcrypt('demo1234') and bcrypt('1234'); replace in production.
+-- password_hash = bcrypt('demo1234'), pin_hash = bcrypt('1234'); replace in production.
 INSERT INTO users (employee_id, full_name, email, phone, password_hash, pin_hash) VALUES
   ('E-1001','Aisha Issuer','issuer@example.com','+10000000001',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy'),
+   '$2a$10$r5En1L8kJRRXm5Qe0zO8euXSFx8KmY98DDbcyW2nnXRQ1CQ9Hbp82',
+   '$2a$10$AWzmwlypxRcu3PAU0R23ReucjgBDJYAab/D/haxeEbPNs2oOXo4q6'),
   ('E-1002','Ben Receiver','receiver@example.com','+10000000002',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy'),
+   '$2a$10$r5En1L8kJRRXm5Qe0zO8euXSFx8KmY98DDbcyW2nnXRQ1CQ9Hbp82',
+   '$2a$10$AWzmwlypxRcu3PAU0R23ReucjgBDJYAab/D/haxeEbPNs2oOXo4q6'),
   ('E-1003','Carla Facility','facility@example.com','+10000000003',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy',
-   '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy')
-ON CONFLICT (employee_id) DO NOTHING;
+   '$2a$10$r5En1L8kJRRXm5Qe0zO8euXSFx8KmY98DDbcyW2nnXRQ1CQ9Hbp82',
+   '$2a$10$AWzmwlypxRcu3PAU0R23ReucjgBDJYAab/D/haxeEbPNs2oOXo4q6')
+-- Re-runnable: refresh the hashes if the users already exist.
+ON CONFLICT (employee_id) DO UPDATE
+  SET password_hash = EXCLUDED.password_hash,
+      pin_hash      = EXCLUDED.pin_hash;
 
 -- Grant roles
 INSERT INTO user_roles (user_id, role_id)
